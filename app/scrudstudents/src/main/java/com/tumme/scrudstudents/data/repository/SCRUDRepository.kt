@@ -8,15 +8,28 @@ import com.tumme.scrudstudents.data.local.model.StudentEntity
 import com.tumme.scrudstudents.data.local.model.SubscribeEntity
 import kotlinx.coroutines.flow.Flow
 
+/**
+ * PURPOSE: Single abstraction over DAOs. ViewModels depend on the repository, not DAOs directly.
+ * DATA FLOW: DAO (Flow/IO) -> Repository -> ViewModel (StateFlow) -> UI (collectAsState()).
+ * UI events (insert/delete) -> ViewModel -> Repository -> DAO -> Room -> DAO Flow re-emits.
+ */
 class SCRUDRepository(
+    // PARAMS: DAOs provided via DI (Hilt). Each DAO handles one table.
     private val studentDao: StudentDao,
     private val courseDao: CourseDao,
     private val subscribeDao: SubscribeDao
 ) {
     // Students
+    /** Forward reactive list of students to ViewModel. */
     fun getAllStudents(): Flow<List<StudentEntity>> = studentDao.getAllStudents()
+
+    /** Write: insert/replace a student (triggers Room change -> Flow re-emission). */
     suspend fun insertStudent(student: StudentEntity) = studentDao.insert(student)
+
+    /** Write: delete a student (triggers Flow re-emission). */
     suspend fun deleteStudent(student: StudentEntity) = studentDao.delete(student)
+
+    /** One-shot read for details/edits. */
     suspend fun getStudentById(id: Int) = studentDao.getStudentById(id)
 
     // Courses

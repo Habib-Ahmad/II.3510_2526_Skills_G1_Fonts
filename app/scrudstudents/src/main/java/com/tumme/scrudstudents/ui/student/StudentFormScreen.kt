@@ -12,11 +12,17 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.tumme.scrudstudents.data.local.model.Gender
 import com.tumme.scrudstudents.data.local.model.StudentEntity
 
+/**
+ * PURPOSE: Simple input form that creates a StudentEntity and saves it via the ViewModel.
+ * DATA FLOW: User edits local Compose state -> builds StudentEntity -> calls VM.insert -> Room write -> DAO Flow emits -> list screen updates.
+ */
 @Composable
 fun StudentFormScreen(
     viewModel: StudentListViewModel = hiltViewModel(),
     onSaved: ()->Unit = {}
 ) {
+    // Compose STATE (local to this screen). Each var is remembered across recompositions.
+    // ROLE: Changing any of these values triggers recomposition of only the parts that read them (e.g., TextFields, Row).
     var id by remember { mutableStateOf((0..10000).random()) }
     var lastName by remember { mutableStateOf("") }
     var firstName by remember { mutableStateOf("") }
@@ -42,6 +48,7 @@ fun StudentFormScreen(
             }
         }
         Spacer(Modifier.height(16.dp))
+        // ACTION: Build entity and save via VM. EFFECT: Triggers Room write -> DAO Flow emits -> List screen updates.
         Button(onClick = {
             val dob = dateFormat.parse(dobText) ?: Date()
             val student = StudentEntity(

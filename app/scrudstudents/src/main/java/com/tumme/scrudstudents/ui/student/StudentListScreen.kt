@@ -7,23 +7,45 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.tumme.scrudstudents.ui.theme.Nunito
 
+/**
+ * PURPOSE: UI screen that displays the list of students and exposes navigation/actions.
+ * PARAMS:
+ * - [viewModel]: injected VM that provides the students StateFlow and CRUD methods.
+ * - [onNavigateToForm]: callback to open the form screen.
+ * - [onNavigateToDetail]: callback to open a detail screen for the selected student ID.
+ * DATA FLOW: Collects VM's StateFlow via `collectAsState()`; recomposes when the list changes.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StudentListScreen(
     viewModel: StudentListViewModel = hiltViewModel(),
     onNavigateToForm: () -> Unit = {},
-    onNavigateToDetail: (Int) -> Unit = {}
+    onNavigateToDetail: (Int) -> Unit = {},
+    onNavigateToCourses: () -> Unit = {},
+    onNavigateToSubscribes: () -> Unit = {},
 ) {
+    // Compose STATE: bridges StateFlow -> Compose state object.
+    // ROLE: When VM emits a new list, this state changes -> Compose marks this function for recomposition.
     val students by viewModel.students.collectAsState()
     //val scaffoldState = rememberScaffoldState()
     val coroutineScope = rememberCoroutineScope()
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("Students") })
+            TopAppBar(
+                title = { Text("Students", style = TextStyle(fontFamily = Nunito, fontWeight = FontWeight.SemiBold, fontSize = 22.sp)) },
+                actions = {
+                    TextButton(onClick = onNavigateToCourses)   { Text("Courses") }
+                    TextButton(onClick = onNavigateToSubscribes){ Text("Subscribes") }
+                }
+            )
         },
         floatingActionButton = {
             FloatingActionButton(onClick = onNavigateToForm) {

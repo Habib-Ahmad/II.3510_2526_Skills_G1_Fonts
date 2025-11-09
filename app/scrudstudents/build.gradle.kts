@@ -88,4 +88,5 @@ dependencies {
     // Material Icons (optional for your buttons)
     implementation("androidx.compose.material:material-icons-extended:1.7.4")
 
-}
+    // Font
+    implementation("androidx.compose.ui:ui-text-google-fonts:1.7.4")}
